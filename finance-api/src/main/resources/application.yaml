@@ -1,0 +1,72 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: finance-api
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    clean-disabled: true
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: [openid, profile, email]
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+app:
+  startup-logger:
+    enabled: ${STARTUP_LOGGER_ENABLED:true}
+  jwt:
+    issuer: ${JWT_ISSUER:finance-api}
+    secret-base64: ${JWT_SECRET_BASE64}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/finance_test}
+    username: ${TEST_DB_USER:finance_test}
+    password: ${TEST_DB_PASSWORD}
+
+app:
+  jwt:
+    access-ttl: ${JWT_ACCESS_TTL:15m}
+    refresh-ttl: ${JWT_REFRESH_TTL:7d}
+
+logging:
+  level:
+    root: INFO
+    com.homework.finance: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+app:
+  jwt:
+    access-ttl: ${JWT_ACCESS_TTL}
+    refresh-ttl: ${JWT_REFRESH_TTL}
+
+logging:
+  level:
+    root: ${ROOT_LOG_LEVEL:INFO}
+    com.homework.finance: ${APP_LOG_LEVEL:INFO}
